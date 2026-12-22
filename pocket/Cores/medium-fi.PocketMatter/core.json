@@ -1,0 +1,36 @@
+{
+  "core": {
+    "magic": "APF_VER_1",
+    "metadata": {
+      "platform_ids": [
+        "pocketmatter"
+      ],
+      "shortname": "PocketMatter",
+      "description": "A playground for water, sand and a chrome marble",
+      "author": "medium-fi",
+      "url": "https://github.com/medium-fi/pocketmatter",
+      "version": "1.0.0",
+      "date_release": "2026-12-22"
+    },
+    "framework": {
+      "target_product": "Analogue Pocket",
+      "version_required": "1.1",
+      "sleep_supported": false,
+      "dock": {
+        "supported": true,
+        "analog_output": false
+      },
+      "hardware": {
+        "link_port": false,
+        "cartridge_adapter": -1
+      }
+    },
+    "cores": [
+      {
+        "name": "default",
+        "id": 0,
+        "filename": "bitstream.rbf_r"
+      }
+    ]
+  }
+}

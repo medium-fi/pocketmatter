@@ -1,0 +1,20 @@
+{
+  "input": {
+    "magic": "APF_VER_1",
+    "controllers": [
+      {
+        "type": "default",
+        "mappings": [
+          {"id": 0, "key": "pad_btn_a", "name": "Tool / Step / Slow"},
+          {"id": 1, "key": "pad_btn_b", "name": "Reverse Gravity"},
+          {"id": 2, "key": "pad_btn_x", "name": "View / R+X Weight"},
+          {"id": 3, "key": "pad_btn_y", "name": "Showcase"},
+          {"id": 4, "key": "pad_trig_l", "name": "Orbit Camera"},
+          {"id": 5, "key": "pad_trig_r", "name": "Grab / Throw"},
+          {"id": 6, "key": "pad_btn_select", "name": "Scene / Restart"},
+          {"id": 7, "key": "pad_btn_start", "name": "Pause"}
+        ]
+      }
+    ]
+  }
+}
