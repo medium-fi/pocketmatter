@@ -75,14 +75,14 @@ module matter (
   reg [6:0] title_time;
   reg single, grab, grab_pending;
   reg signed [5:0] side, hand_x, hand_z;
-  wire auto_tool, auto_flight, request, cut, step, slow, buoyant;
+  wire auto_tool, auto_flight, request, cut, step, slow, buoyant, weight_only;
   wire [2:0] light_level;
   reg [2:0] generation, render_gen, posted_gen;
   wire page_current = posted_gen == generation && sync_front[1] == posted;
 
   playback controls(clk, reset, tick, k1, old, page_current, scene, paused, automatic0, raw,
       guard0, yaw, pitch, auto_tool, auto_flight, request, cut, step, slow, buoyant,
-      light_level);
+      weight_only, light_level);
 
   // The D-pad stays in camera space. Subtract the nearest 1/16 turn
   // before sampling two quadrature components. No multiplies per particle.
@@ -105,8 +105,8 @@ module matter (
 
   wire east = old[3] && !old[2], west = old[2] && !old[3];
   wire north = old[0] && !old[1], south = old[1] && !old[0];
-  wire moving = (east || west || north || south) && !old[8] && !guard0 && !paused;
-  wire carrying = (old[9] && !old[8] || grab_pending) && !paused;
+  wire moving = (east || west || north || south) && !old[8] && !guard0 && !paused && !weight_only;
+  wire carrying = (old[9] && !old[8] || grab_pending) && !paused && !weight_only;
   wire [3:0] direction = south   ? (east   ? 2
                                       : west ? 6
                                              : 4)
@@ -122,11 +122,11 @@ module matter (
   wire [3:0] bearing = moving ? heading : previous;
   wire signed [5:0] force_x = component(bearing, moving && shove);
   wire signed [5:0] force_z = component(bearing - 4, moving && shove);
-  wire [3:0] label0 = paused              ? (slow ? 10 : 8)
-                        : old[8] && !old[9] ? 6
-                        : old[9] && !old[8] ? (buoyant ? 7 : 9)
-                        : title_time != 0   ? {1'b0, scene} + 1'b1
-                                            : 0;
+  wire [3:0] label0 = old[9] && !old[8]  ? (buoyant ? 7 : 9)
+                     : paused            ? (slow ? 10 : 8)
+                     : old[8] && !old[9] ? 6
+                     : title_time != 0   ? {1'b0, scene} + 1'b1
+                                         : 0;
   wire [38:0] marble;
   reg [38:0] pose;
   wire present;

@@ -10,7 +10,7 @@ module playback (
     output wire [6:0] pitch,
     output wire auto_tool, auto_flight,
     output wire request, cut, step, slow,
-    output reg buoyant,
+    output reg buoyant, weight_only,
     output reg [2:0] light
 );
   wire [15:0] tap = keys & ~old;
@@ -19,7 +19,7 @@ module playback (
   reg [3:0] held;
   assign slow = paused && keys[4] && held >= 12;
   assign step = paused && (tap[4] || (keys[4] && held == 12));
-  wire change_ball = keys[9] && !keys[8] && !paused;
+  wire change_ball = keys[9] && !keys[8];
 
   reg [5:0] select_time;
   reg [11:0] idle;
@@ -100,6 +100,7 @@ module playback (
       select_time <= 0;
       held <= 0;
       buoyant <= 1;
+      weight_only <= 0;
       scene <= 4;
       target <= 4;
       paused <= 0;
@@ -125,6 +126,11 @@ module playback (
       else if (((|old[9:8]) && !(|keys[9:8])) || request || cut ||
                (paused && (tap[15] || tap[7])))
         guard0 <= 1;
+      // A paused weight change must not become a grab on resume.
+      if (!keys[9])
+        weight_only <= 0;
+      else if (tap[6] && change_ball && (paused || tap[15]))
+        weight_only <= 1;
       if (tap[6]) begin
         if (change_ball)
           buoyant <= !buoyant;

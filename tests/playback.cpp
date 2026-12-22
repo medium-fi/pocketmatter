@@ -81,6 +81,33 @@ int main() {
     puts("PASS marble mass latch and independent particle view");
 
     reset();
+    tick(start);
+    tick(R);
+    tick(R | X);
+    assert(d.paused && !d.raw && !d.buoyant);
+    wait(12, R | X);
+    assert(!d.raw && !d.buoyant && d.weight_only);
+    tick(R);
+    tick(R | X);
+    assert(d.buoyant && !d.raw && d.weight_only);
+    tick(start | R | right);
+    assert(!d.paused && d.weight_only && d.guard0);
+    wait(6, R);
+    assert(d.weight_only);
+    tick();
+    assert(!d.weight_only);
+    tick(start);
+    tick(X);
+    assert(d.raw && d.buoyant);
+    tick(R);
+    tick(R | X | start);
+    assert(!d.paused && d.weight_only && d.raw && !d.buoyant);
+    tick();
+    tick(R | X);
+    assert(!d.weight_only && d.raw && d.buoyant);
+    puts("PASS paused weight change, resume guard and live grab");
+
+    reset();
     tick(A);
     tick(start | A);
     wait(20, A);

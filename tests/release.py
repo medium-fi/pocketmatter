@@ -69,6 +69,12 @@ with TemporaryDirectory() as directory:
             assert json.loads(updaters)["declare_ai"] == ["Codex", "Claude"]
             platform = json.loads(archive.read("Platforms/pocketmatter.json"))["platform"]
             assert platform["category"] == "Others"
+            # Four spaces preserve the Pocket's columns in the Library's Markdown.
+            help_text = archive.read("Cores/medium-fi.PocketMatter/info.txt").decode("ascii")
+            sections = help_text.rstrip().split("\n\n")
+            assert len(sections) == 6
+            for table in sections[1::2]:
+                assert all(line.startswith("    ") for line in table.splitlines())
         package(fit)
         assert destination().read_bytes() == original
         for path in (
@@ -103,6 +109,8 @@ with TemporaryDirectory() as directory:
         reject(art, art.read_bytes()[:-1] + b"\x01")
         reject(art, bytes(521 * 165 * 2))
         help_file = CORE / "info.txt"
+        reject(help_file, b"x" * 33)
+        reject(help_file, b"x\n" * 33)
         help_file.write_bytes(b"Test help\n")
         package(fit)
         with ZipFile(destination()) as archive:
